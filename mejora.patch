@@ -1,0 +1,44 @@
+diff --git a/dashboard.css b/dashboard.css
+index cd80433..8739586 100644
+--- a/dashboard.css
++++ b/dashboard.css
+@@ -140,3 +140,6 @@ input[type=color] { padding:3px }
+   #stats strong { font-size:16px }
+   #proyectos>.line,article>.line { flex-wrap:wrap }
+ }
++.left { display:inline-block; margin-top:6px; padding:2px 9px; border-radius:999px; font-size:12px; font-weight:600 }
++.left.ok { background:#e3f4dc; color:#2f6b2a }
++.left.over { background:#fbe3df; color:#9c4436 }
+diff --git a/dashboard.js b/dashboard.js
+index 3f02b9c..b693126 100644
+--- a/dashboard.js
++++ b/dashboard.js
+@@ -1,5 +1,5 @@
+ import { loadWorkspace, saveWorkspace } from './store.js'
+-import { usedPercent } from './progress.js'
++import { usedPercent, remainingMinutes } from './progress.js'
+ 
+ const el = id => document.getElementById(id)
+ const escapeHTML = text => String(text).replace(/[&<>"']/g, char => ({
+@@ -75,6 +75,11 @@ function actions(type, item) {
+ function options(selected) {
+   return data.projects.map(p => '<option value="'+escapeHTML(p.id)+'" '+(p.id===selected?'selected':'')+'>'+escapeHTML(p.name)+'</option>').join('')
+ }
++function remainingBadge(left) {
++  return left >= 0
++    ? '<span class="left ok">Quedan '+duration(left)+'</span>'
++    : '<span class="left over">Excedido por '+duration(-left)+'</span>'
++}
+ function render() {
+   el('today').textContent = today.toLocaleDateString('es-EC',{dateStyle:'full'})
+   el('addSession').disabled = !data.projects.length
+@@ -84,7 +89,8 @@ function render() {
+     const percent = usedPercent(used, p.budget)
+     return '<article style="--accent:'+color(p.color)+'"><div class="line"><b class="label">'+escapeHTML(p.name)+'</b>'+actions('project',p)+'</div>'+
+       '<div class="track"><div style="width:'+Math.min(100,percent)+'%"></div></div>'+
+-      '<div class="line caption"><span>'+duration(used)+' de '+Number(p.budget)+' h</span><b class="'+(percent>100?'danger':'')+'">'+percent+' %</b></div></article>'
++      '<div class="line caption"><span>'+duration(used)+' de '+Number(p.budget)+' h</span><b class="'+(percent>100?'danger':'')+'">'+percent+' %</b></div>'+
++      remainingBadge(remainingMinutes(used, p.budget))+'</article>'
+   }).join('') || '<p>Crea tu primer proyecto para poder registrar sesiones.</p>'
+   renderWeek()
+ }
